@@ -227,7 +227,7 @@ export default function PuzzleApp() {
               <button className="check-answer" type="button" disabled={selected == null} onClick={checkAnswer}>Check answer</button>
               <button className="reveal-answer" type="button" onClick={reveal}>Reveal</button>
               <form className="seed-picker" onSubmit={loadSeed}>
-                <label htmlFor="seed-input">Seed</label>
+                <label className="sr-only" htmlFor="seed-input">Seed</label>
                 <input id="seed-input" name="seed" key={puzzle.id} type="number" min="0" max={MAX_SEED} step="1" defaultValue={puzzle.seed} />
                 <button type="submit">Load seed</button>
               </form>
@@ -286,7 +286,6 @@ export default function PuzzleApp() {
           </form>
         )}
       </main>
-      <footer className="site-footer"><a href="https://github.com/JWKNT/box-puzzles">Source</a></footer>
     </>
   );
 }
