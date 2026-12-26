@@ -153,6 +153,19 @@ pre code { font: inherit; }
 .load-error { color: var(--bad, #9b3c35); }
 
 @media screen and (min-width: 60.01rem) {
+  /* Fill rows in reading order. Trade an incomplete row of four for
+     rows of three. Five boxes have a row of three and a row of two. */
+  .boxes:has(> :nth-child(5)) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .boxes:has(> :nth-child(5)) > .box { grid-column: span 3; }
+  .boxes:has(> :nth-child(4n + 5):last-child) > .box:nth-last-child(-n + 9),
+  .boxes:has(> :nth-child(4n + 6):last-child) > .box:nth-last-child(-n + 6),
+  .boxes:has(> :nth-child(4n + 7):last-child) > .box:nth-last-child(-n + 3) {
+    grid-column: span 4;
+  }
+  .boxes:has(> :nth-child(5):last-child) > .box:nth-last-child(-n + 2) { grid-column: span 6; }
+
   .puzzle-controls { border-left: 1px solid var(--line); padding-left: clamp(1.25rem, 2.75vw, 2.5rem); }
 }
 @media screen and (min-width: 60.01rem) {
