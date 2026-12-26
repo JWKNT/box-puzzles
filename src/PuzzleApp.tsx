@@ -42,6 +42,14 @@ function inscription(text: string, boxes: Box[]) {
   });
 }
 
+function boxName(box: Box) {
+  return (
+    <span className="box-reference" style={{ '--reference-color': box.color } as React.CSSProperties}>
+      <span aria-hidden="true" data-letter={box.letter} />{box.name}
+    </span>
+  );
+}
+
 export default function PuzzleApp() {
   const [boxCount, setBoxCount] = useState(2);
   const [liarCount, setLiarCount] = useState(1);
@@ -168,7 +176,9 @@ export default function PuzzleApp() {
 
   const solved = result === 'correct' || result === 'revealed';
   const gemBox = puzzle?.boxes[puzzle.gem];
-  const liarNames = puzzle?.liars.map((liar) => puzzle.boxes[liar].name).join(', ');
+  const liarNames = puzzle?.liars.map((liar, index) =>
+    <span key={liar}>{index > 0 && ', '}{boxName(puzzle.boxes[liar])}</span>
+  );
   const truthfulCount = boxCount - liarCount;
 
   return (
@@ -262,7 +272,7 @@ export default function PuzzleApp() {
                     <path d="M2 11 10 2h20l8 9-18 19Z" fill="var(--surface-blue)" />
                     <path d="M2 11h36M10 2l3 9 7-9 7 9 3-9M13 11l7 19 7-19" />
                   </svg>
-                  <h2 id="solution-title">The {gemBox.name} box contains the gem</h2>
+                  <h2 id="solution-title">The {boxName(gemBox)} box contains the gem</h2>
                 </div>
                 <div className="solution-fact">
                   <span>False {puzzle.liarCount === 1 ? 'inscription' : 'inscriptions'}</span>
@@ -274,20 +284,30 @@ export default function PuzzleApp() {
             <details className="certificate">
               <summary>Lean proof source <span>{puzzle.id}</span></summary>
               <div className="certificate-grid">
-                <dl>
-                  <div><dt>Model</dt><dd>exactly one gem and exactly {puzzle.liarCount} false {puzzle.liarCount === 1 ? 'inscription' : 'inscriptions'}</dd></div>
-                  <div><dt>Verifier</dt><dd>exhaustive browser search</dd></div>
-                  <div><dt>Seed</dt><dd>{puzzle.seed}</dd></div>
-                  <div><dt>Attempt</dt><dd>{puzzle.attempt}</dd></div>
-                  <div><dt>Forced gem</dt><dd>{gemBox.name}</dd></div>
-                  <div><dt>Forced liars</dt><dd>{liarNames}</dd></div>
-                </dl>
+                <div>
+                  <dl>
+                    <div><dt>Model</dt><dd>exactly one gem and exactly {puzzle.liarCount} false {puzzle.liarCount === 1 ? 'inscription' : 'inscriptions'}</dd></div>
+                    <div><dt>Verifier</dt><dd>exhaustive browser search</dd></div>
+                    <div><dt>Seed</dt><dd>{puzzle.seed}</dd></div>
+                    <div><dt>Attempt</dt><dd>{puzzle.attempt}</dd></div>
+                    <div><dt>Forced gem</dt><dd>{boxName(gemBox)}</dd></div>
+                    <div><dt>Forced liars</dt><dd>{liarNames}</dd></div>
+                  </dl>
+                  <details className="normalized-ast"><summary>Normalized statements</summary><pre tabIndex={0} aria-label="Normalized statements"><code>{JSON.stringify(puzzle.boxes.map((box) => box.ast), null, 2)}</code></pre></details>
+                </div>
                 <div>
                   <div className="code-heading"><h3>Exact instance</h3><button type="button" onClick={copyLean}>{copyLabel}</button></div>
                   <pre tabIndex={0} aria-label="Lean source"><code>{puzzle.leanSource}</code></pre>
+                  <div className="formula-key">
+                    <h3>Box numbers in the statements</h3>
+                    <ul>
+                      {puzzle.boxes.map((box) => (
+                        <li key={box.id}><span>{box.id}</span> {boxName(box)}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
-              <details className="normalized-ast"><summary>Normalized statements</summary><pre tabIndex={0} aria-label="Normalized statements"><code>{JSON.stringify(puzzle.boxes.map((box) => box.ast), null, 2)}</code></pre></details>
             </details>
           </>
         )}

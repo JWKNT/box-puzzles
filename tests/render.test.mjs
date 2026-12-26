@@ -36,7 +36,15 @@ test('a valid gem index of zero renders its box and certificate', async () => {
   assert.match(html, /class="puzzle-controls".*<label for="seed-input">Seed<\/label>/s);
   assert.equal((html.match(/name="seed"/g) || []).length, 1);
   assert.match(html, /name="gem-box" value="0"/);
-  assert.match(html, /<dt>Forced gem<\/dt><dd>red<\/dd>/);
+  assert.match(html, /<dt>Forced gem<\/dt><dd><span class="box-reference"[^>]*><span aria-hidden="true" data-letter="A"><\/span>red<\/span><\/dd>/);
+});
+
+test('the statement key maps every generated formula index to its box', async () => {
+  const puzzle = generatePuzzle(8, 3, 0);
+  const html = await renderPuzzle(puzzle);
+  const key = html.split('class="formula-key"')[1].split('</ul>')[0];
+  const entries = [...key.matchAll(/<li><span>(\d+)<\/span> .*?data-letter="([A-Z])"><\/span>([a-z]+)<\/span><\/li>/g)];
+  assert.deepEqual(entries.map(([,id,letter,name]) => [+id, letter, name]), puzzle.boxes.map(b => [b.id, b.letter, b.name]));
 });
 
 test('missing gem data cannot render an unsafe certificate', async () => {
