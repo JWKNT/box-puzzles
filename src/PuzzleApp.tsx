@@ -29,6 +29,19 @@ const randomSeed = () => {
   return values[0];
 };
 
+// Mark only named boxes. The wording and the generated formula stay intact.
+function inscription(text: string, boxes: Box[]) {
+  return text.replace(/\.$/, '').split(/\b([a-z]+)(?= box\b)/i).map((part, i) => {
+    const ref = i % 2 && boxes.find(box => box.name === part.toLowerCase());
+    if (!ref) return part;
+    return (
+      <span className="box-reference" key={i} style={{ '--reference-color': ref.color } as React.CSSProperties}>
+        <span aria-hidden="true" data-letter={ref.letter} />{part}
+      </span>
+    );
+  });
+}
+
 export default function PuzzleApp() {
   const [boxCount, setBoxCount] = useState(2);
   const [liarCount, setLiarCount] = useState(1);
@@ -217,7 +230,7 @@ export default function PuzzleApp() {
                           <span>{box.name} box</span>
                           {!solved && <span className="box-choice" aria-hidden="true">{selected === box.id && 'Selected'}</span>}
                         </span>
-                        <q>{box.statement.replace(/\.$/, '')}</q>
+                        <q>{inscription(box.statement, puzzle.boxes)}</q>
                         {solved && (
                           <span className="box-verdict">
                             <span className={`verdict-badge is-${isFalse ? 'false' : 'true'}`}>{isFalse ? 'False' : 'True'}<span className="sr-only"> inscription</span></span>

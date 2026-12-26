@@ -52,3 +52,17 @@ test('an absent puzzle retains the seed-generation fallback', async () => {
   assert.match(html, /Load seed/);
   assert.doesNotMatch(html, /class="puzzle-fieldset"|class="certificate"/);
 });
+
+test('inline letters identify named boxes without changing inscription text', async () => {
+  for (const size of [2, 8, 16]) {
+    const puzzle = generatePuzzle(size, Math.ceil(size / 3), 0);
+    const html = await renderPuzzle(puzzle);
+    const quotes = [...html.matchAll(/<q>(.*?)<\/q>/g)].map(match => match[1]);
+    assert.deepEqual(quotes.map(quote => quote.replace(/<[^>]+>/g, '')),
+      puzzle.boxes.map(box => box.statement.replace(/\.$/, '')));
+    for (const box of puzzle.boxes) {
+      const references = puzzle.boxes.filter(b => b.statement.includes(box.name + ' box'));
+      if (references.length) assert.ok(html.includes('data-letter="' + box.letter + '"></span>' + box.name + '</span> box'));
+    }
+  }
+});
