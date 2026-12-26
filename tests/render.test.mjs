@@ -33,6 +33,8 @@ test('a valid gem index of zero renders its box and certificate', async () => {
   assert.equal(puzzle.gem, 0);
   const html = await renderPuzzle(puzzle);
   assert.match(html, /class="puzzle-fieldset"/);
+  assert.match(html, /class="puzzle-controls".*<label for="seed-input">Seed<\/label>/s);
+  assert.equal((html.match(/name="seed"/g) || []).length, 1);
   assert.match(html, /name="gem-box" value="0"/);
   assert.match(html, /<dt>Forced gem<\/dt><dd>red<\/dd>/);
 });
@@ -46,7 +48,7 @@ test('missing gem data cannot render an unsafe certificate', async () => {
 
 test('an absent puzzle retains the seed-generation fallback', async () => {
   const html = await renderPuzzle(null);
-  assert.match(html, /id="standalone-seed-input"/);
-  assert.match(html, /Generate from seed/);
+  assert.match(html, /id="seed-input"/);
+  assert.match(html, /Load seed/);
   assert.doesNotMatch(html, /class="puzzle-fieldset"|class="certificate"/);
 });

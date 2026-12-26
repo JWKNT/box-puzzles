@@ -168,7 +168,7 @@ export default function PuzzleApp() {
             <ol>
               <li>Exactly one box contains the gem.</li>
               <li>Exactly {liarCount} {liarCount === 1 ? 'inscription is' : 'inscriptions are'} false. The other {truthfulCount} {truthfulCount === 1 ? 'is' : 'are'} true.</li>
-              <li>Treat each inscription as one complete statement. Do not assign separate liar states to its parts. If a false inscription says “A or B,” then both A and B are false.</li>
+              <li>Treat each inscription as one complete statement. If a false inscription says “A or B,” then both A and B are false.</li>
               <li>The inscriptions uniquely determine both the gem box and every liar box. Select the gem box.</li>
             </ol>
           </section>
@@ -184,13 +184,19 @@ export default function PuzzleApp() {
             <button className="generate-puzzle" type="button" disabled={generating} onClick={() => generateFromSeed(randomSeed())}>
               {generating ? 'Generating…' : 'Generate puzzle'}
             </button>
+            <form className="seed-picker" onSubmit={loadSeed}>
+              <label htmlFor="seed-input">Seed</label>
+              <input id="seed-input" name="seed" key={puzzle?.id} type="number" min="0" max={MAX_SEED} step="1" defaultValue={puzzle?.seed ?? 0} />
+              <button type="submit" disabled={generating}>Load seed</button>
+            </form>
+            {seedError && <p className="seed-error" role="alert">{seedError}</p>}
           </div>
         </div>
 
-        {generating && <p className="loading" role="status">The generator uses the seed to test every possible case…</p>}
+        {generating && <p className="loading" role="status">Checking all possible cases…</p>}
         {generationError && <p className="load-error" role="alert">{generationError}</p>}
         {!puzzle && !generating && !generationError && (
-          <p className="empty-state">Choose the number of boxes. Choose the number of liar boxes. Then generate a puzzle or enter a seed.</p>
+          <p className="empty-state">Generate a puzzle or load a seed to use these settings.</p>
         )}
 
         {puzzle != null && gemBox != null && !generating && (
@@ -226,18 +232,11 @@ export default function PuzzleApp() {
             <div className="answer-actions">
               <button className="check-answer" type="button" disabled={selected == null} onClick={checkAnswer}>Check answer</button>
               <button className="reveal-answer" type="button" onClick={reveal}>Reveal</button>
-              <form className="seed-picker" onSubmit={loadSeed}>
-                <label className="sr-only" htmlFor="seed-input">Seed</label>
-                <input id="seed-input" name="seed" key={puzzle.id} type="number" min="0" max={MAX_SEED} step="1" defaultValue={puzzle.seed} />
-                <button type="submit">Load seed</button>
-              </form>
             </div>
-
-            {seedError && <p className="seed-error" role="alert">{seedError}</p>}
 
             {!solved && (
               <div className={`answer-status${result ? ` is-${result}` : ''}`} role="status" aria-live="polite">
-                {result === 'incorrect' && 'Not the solution. Try another, or reveal.'}
+                {result === 'incorrect' && 'The gem is in a different box. Try again or select Reveal.'}
               </div>
             )}
 
@@ -245,10 +244,7 @@ export default function PuzzleApp() {
               <section className="solution-panel" aria-labelledby="solution-title" aria-live="polite">
                 <div className="solution-heading">
                   <span className="solution-symbol" aria-hidden="true">◆</span>
-                  <div>
-                    <p className="eyebrow">Solution</p>
-                    <h2 id="solution-title">{gemBox.name} box contains the gem</h2>
-                  </div>
+                  <h2 id="solution-title">The {gemBox.name} box contains the gem</h2>
                 </div>
                 <div className="solution-fact">
                   <span>False {puzzle.liarCount === 1 ? 'inscription' : 'inscriptions'}</span>
@@ -270,20 +266,12 @@ export default function PuzzleApp() {
                 </dl>
                 <div>
                   <div className="code-heading"><h3>Exact instance</h3><button type="button" onClick={copyLean}>{copyLabel}</button></div>
-                  <pre><code>{puzzle.leanSource}</code></pre>
+                  <pre tabIndex={0} aria-label="Lean source"><code>{puzzle.leanSource}</code></pre>
                 </div>
               </div>
-              <details className="normalized-ast"><summary>Normalized statements</summary><pre><code>{JSON.stringify(puzzle.boxes.map((box) => box.ast), null, 2)}</code></pre></details>
+              <details className="normalized-ast"><summary>Normalized statements</summary><pre tabIndex={0} aria-label="Normalized statements"><code>{JSON.stringify(puzzle.boxes.map((box) => box.ast), null, 2)}</code></pre></details>
             </details>
           </>
-        )}
-
-        {!puzzle && (
-          <form className="standalone-seed-picker" onSubmit={loadSeed}>
-            <label htmlFor="standalone-seed-input">Seed</label>
-            <input id="standalone-seed-input" name="seed" type="number" min="0" max={MAX_SEED} step="1" defaultValue="0" />
-            <button type="submit" disabled={generating}>Generate from seed</button>
-          </form>
         )}
       </main>
     </>
