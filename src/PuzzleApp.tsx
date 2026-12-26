@@ -167,7 +167,7 @@ export default function PuzzleApp() {
             <h2 id="rules-title">Rules</h2>
             <ol>
               <li>Exactly one box contains the gem.</li>
-              <li>Exactly {liarCount} {liarCount === 1 ? 'inscription is' : 'inscriptions are'} false. The other {truthfulCount} {truthfulCount === 1 ? 'is' : 'are'} true.</li>
+              <li>Exactly <strong>{liarCount === 1 ? 'one inscription is false' : `${liarCount} inscriptions are false`}</strong>. The other {truthfulCount === 1 ? 'inscription is' : `${truthfulCount} are`} true.</li>
               <li>Treat each inscription as one complete statement. If a false inscription says “A or B,” then both A and B are false.</li>
               <li>The inscriptions uniquely determine both the gem box and every liar box. Select the gem box.</li>
             </ol>
@@ -212,15 +212,17 @@ export default function PuzzleApp() {
                       <input type="radio" name="gem-box" value={box.id} checked={selected === box.id} onChange={() => { setSelected(box.id); setResult(null); }} />
                       <span className="box-lid" aria-hidden="true"><span /></span>
                       <span className="box-body">
-                        <span className="box-identity"><b>{box.letter}</b><span>{box.name} box</span></span>
+                        <span className="box-identity">
+                          <b>{box.letter}</b>
+                          <span>{box.name} box</span>
+                          {!solved && <span className="box-choice" aria-hidden="true">{selected === box.id && 'Selected'}</span>}
+                        </span>
                         <q>{box.statement.replace(/\.$/, '')}</q>
-                        {solved ? (
+                        {solved && (
                           <span className="box-verdict">
                             <span className={`verdict-badge is-${isFalse ? 'false' : 'true'}`}>{isFalse ? 'False' : 'True'}<span className="sr-only"> inscription</span></span>
                             {isGem && <span className="verdict-badge is-gem"><span aria-hidden="true">◆</span> Gem</span>}
                           </span>
-                        ) : (
-                          <span className="box-choice">{selected === box.id ? 'Selected' : ''}</span>
                         )}
                       </span>
                     </label>
@@ -243,7 +245,10 @@ export default function PuzzleApp() {
             {solved && (
               <section className="solution-panel" aria-labelledby="solution-title" aria-live="polite">
                 <div className="solution-heading">
-                  <span className="solution-symbol" aria-hidden="true">◆</span>
+                  <svg className="solution-symbol" viewBox="0 0 40 32" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+                    <path d="M2 11 10 2h20l8 9-18 19Z" fill="var(--surface-blue)" />
+                    <path d="M2 11h36M10 2l3 9 7-9 7 9 3-9M13 11l7 19 7-19" />
+                  </svg>
                   <h2 id="solution-title">The {gemBox.name} box contains the gem</h2>
                 </div>
                 <div className="solution-fact">
